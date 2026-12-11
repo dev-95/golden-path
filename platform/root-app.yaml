@@ -1,0 +1,24 @@
+# App-of-apps. Applied once by scripts/bootstrap.sh; after that Argo CD manages
+# everything under platform/ from Git, including this file. See docs/adr/0002-app-of-apps.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dev-95/golden-path
+    targetRevision: main
+    path: platform
+    directory:
+      recurse: true
+      # Helm values files are not Kubernetes manifests.
+      exclude: "*values.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

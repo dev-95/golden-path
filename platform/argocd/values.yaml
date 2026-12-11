@@ -1,0 +1,7 @@
+# Values for the argo-cd Helm chart. Image versions come from the pinned chart.
+
+# No SSO and no notifications on a local cluster, so skip both components.
+dex:
+  enabled: false
+notifications:
+  enabled: false

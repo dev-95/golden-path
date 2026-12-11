@@ -1,0 +1,28 @@
+# One namespace per environment. See docs/adr/0001-namespaces-per-env.md.
+# Prune=false: removing an entry here must not delete a whole environment.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+  labels:
+    env: dev
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: stage
+  labels:
+    env: stage
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+  labels:
+    env: prod
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false

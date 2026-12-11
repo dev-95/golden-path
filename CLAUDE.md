@@ -151,4 +151,10 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
 - 2026-12-11: **M0 done.** Repo layout, Makefile (`doctor` and `test` work, the rest are stubs), pinned versions in `versions.env`, gitleaks config, CI workflow, ADR template, README stub. `make doctor` and `make test` pass locally.
   - Next: M1 (k3d cluster, Argo CD, root app).
   - Decision: Helm is pinned to 4.3.3 because Argo CD 3.6.6 bundles that version.
-  - Not verified yet: the CI workflow, including the gitleaks scan, has not run because nothing has been pushed.
+- 2026-12-11: **M1 built, waiting on repo access.** `make cluster-up`, `make bootstrap` and `make cluster-down` work. Argo CD 3.6.6 (chart 10.20.9) runs on k3s 1.37.3. ADRs 0001 and 0002 written.
+  - Known issue: the root app shows sync status `Unknown` (`authentication required`) because the repo is private and Argo CD has no credentials. The M1 proof (root app Synced/Healthy in the UI) is still open.
+  - Tested: in a throwaway cluster reading the same manifests from a local git server, `root` and `argocd` reached Synced/Healthy and dev, stage and prod were created with their `env` labels.
+  - Open question: make the repo public now, or give Argo CD a read-only deploy key (which also means switching `repoURL` to the SSH form).
+  - Next: push M1, settle repo access, confirm the root app is Synced/Healthy, then M2.
+  - Scripts always pass the `k3d-golden-path` context, and `cluster-up` does not change the current kubectl context.
+  - Not verified yet: M0 was pushed, but the CI result on GitHub has not been checked from here.

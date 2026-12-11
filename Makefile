@@ -11,10 +11,16 @@ test: ## Run all local checks (yamllint only for now)
 	@command -v yamllint >/dev/null || { echo "yamllint not found, run 'make doctor' for the install command"; exit 1; }
 	yamllint --strict .
 
-cluster-up: ## Create the k3d cluster (M1)
-cluster-down: ## Delete the k3d cluster (M1)
-bootstrap: ## Install Argo CD and the root app (M1)
+cluster-up: ## Create the local k3d cluster
+	@./scripts/cluster-up.sh
+
+cluster-down: ## Delete the local k3d cluster and everything in it
+	k3d cluster delete golden-path
+
+bootstrap: ## Install Argo CD and apply the root app
+	@./scripts/bootstrap.sh
+
 promote: ## Open a promotion PR (M3)
 onboard: ## Scaffold a new app (M5)
-cluster-up cluster-down bootstrap promote onboard:
-	@echo "$@: not implemented yet (M1+)"
+promote onboard:
+	@echo "$@: not implemented yet"
