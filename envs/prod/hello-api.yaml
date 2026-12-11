@@ -1,5 +1,5 @@
 image:
-  tag: "0.1.0"
+  tag: "1fe5d35c50e35843f17a267fb9991e49b92ff6bb"
 replicas: 2
 ingress:
   enabled: true
