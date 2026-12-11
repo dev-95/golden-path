@@ -155,7 +155,7 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Proof: `root` and `argocd` are Synced/Healthy from `main` on GitHub, and dev, stage and prod exist with their `env` labels. CI passed for the M0 and M1 pushes.
   - Decision: the repo is public, so Argo CD reads it without credentials.
   - Scripts always pass the `k3d-golden-path` context, and `cluster-up` does not change the current kubectl context.
-  - Still to do: a screenshot of the Argo CD UI for `docs/images/`.
+  - Screenshot: `docs/images/m1-argocd-apps.png`.
   - Next: M2 (shared Helm chart, hello-api in dev).
 - 2026-12-11: **M2 built, waiting on a push.** Shared chart with schema and 24 helm-unittest tests, `hello-api` with pytest tests, ApplicationSet generating `<app>-<env>` (dev only for now), and `make test` running yamllint, helm lint, helm-unittest 1.3.0, kubeconform 0.8.0 and pytest 9.2.0. The last three install into `.tools/`.
   - Proof so far: in a throwaway cluster reading these files from a local git server, `hello-api-dev` reached Synced/Healthy and `/healthz` answered through the ingress. The real cluster needs the push first, because Argo CD reads `main` on GitHub.
