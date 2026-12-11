@@ -1,0 +1,52 @@
+suite: values.schema.json rejects bad values
+templates:
+  - templates/deployment.yaml
+set:
+  team: platform
+  env: dev
+  image.repository: ghcr.io/example/app
+  image.tag: 1.2.3
+tests:
+  - it: accepts the minimal values
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: rejects the latest tag
+    set: {image.tag: latest}
+    asserts:
+      - failedTemplate: {errorPattern: "image/tag"}
+
+  - it: rejects a missing tag
+    set: {image.tag: ""}
+    asserts:
+      - failedTemplate: {errorPattern: "image/tag"}
+
+  - it: rejects a missing team
+    set: {team: ""}
+    asserts:
+      - failedTemplate: {errorPattern: "/team"}
+
+  - it: rejects an unknown environment
+    set: {env: qa}
+    asserts:
+      - failedTemplate: {errorPattern: "/env"}
+
+  - it: rejects running as root
+    set: {runAsUser: 0}
+    asserts:
+      - failedTemplate: {errorPattern: "runAsUser"}
+
+  - it: rejects removing a resource limit
+    set: {resources.limits.memory: null}
+    asserts:
+      - failedTemplate: {errorPattern: "resources/limits"}
+
+  - it: rejects a misspelled key
+    set: {replica: 3}
+    asserts:
+      - failedTemplate: {errorPattern: "replica"}
+
+  - it: rejects an ingress without a host
+    set: {ingress.enabled: true}
+    asserts:
+      - failedTemplate: {errorPattern: "ingress/host"}

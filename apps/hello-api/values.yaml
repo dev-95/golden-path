@@ -1,0 +1,3 @@
+team: platform
+image:
+  repository: ghcr.io/dev-95/hello-api

@@ -1,0 +1,62 @@
+# Defaults for every app. A team normally sets only team and image.repository.
+# values.schema.json rejects unknown keys and bad values.
+
+# Required. Owning team, used as a label.
+team: ""
+
+# Required. dev, stage or prod. The ApplicationSet sets this, teams do not.
+env: ""
+
+# Value of the app.kubernetes.io/part-of label.
+partOf: golden-path
+
+image:
+  # Required.
+  repository: ""
+  # Required, set per environment in envs/<env>/<app>.yaml. "latest" is rejected.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Port the container listens on. Must be 1024 or higher because the app is not root.
+port: 8080
+
+# Ignored when autoscaling is enabled. A PodDisruptionBudget is added above 1.
+replicas: 1
+
+# Plain environment variables as NAME: "value". Do not put secrets here.
+envVars: {}
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  readiness:
+    path: /healthz
+    initialDelaySeconds: 2
+    periodSeconds: 5
+
+# UID and GID the container runs as. Root (0) is rejected.
+runAsUser: 10001
+
+ingress:
+  enabled: false
+  # Required when enabled.
+  host: ""
+  path: /
+  # Empty means the cluster's default ingress class.
+  className: ""
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80

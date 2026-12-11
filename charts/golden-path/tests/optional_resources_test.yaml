@@ -1,0 +1,54 @@
+suite: service, ingress, hpa and pdb
+release:
+  name: my-app
+  namespace: dev
+set:
+  team: platform
+  env: dev
+  image.repository: ghcr.io/example/app
+  image.tag: 1.2.3
+tests:
+  - it: routes the Service to the app pods
+    template: templates/service.yaml
+    asserts:
+      - equal: {path: spec.selector, value: {app.kubernetes.io/name: my-app}}
+      - equal: {path: "spec.ports[0].port", value: 80}
+      - equal: {path: "spec.ports[0].targetPort", value: http}
+
+  - it: renders no ingress, hpa or pdb by default
+    templates: [templates/ingress.yaml, templates/hpa.yaml, templates/pdb.yaml]
+    asserts:
+      - hasDocuments: {count: 0}
+
+  - it: renders an ingress when enabled
+    template: templates/ingress.yaml
+    set:
+      ingress: {enabled: true, host: my-app.localhost}
+    asserts:
+      - equal: {path: "spec.rules[0].host", value: my-app.localhost}
+      - equal: {path: "spec.rules[0].http.paths[0].backend.service.name", value: my-app}
+      - notExists: {path: spec.ingressClassName}
+
+  - it: renders an hpa when enabled
+    template: templates/hpa.yaml
+    set:
+      autoscaling: {enabled: true, minReplicas: 3, maxReplicas: 6}
+    asserts:
+      - equal: {path: spec.scaleTargetRef.name, value: my-app}
+      - equal: {path: spec.minReplicas, value: 3}
+      - equal: {path: spec.maxReplicas, value: 6}
+
+  - it: adds a pdb above one replica
+    template: templates/pdb.yaml
+    set:
+      replicas: 2
+    asserts:
+      - equal: {path: spec.maxUnavailable, value: 1}
+      - equal: {path: spec.selector.matchLabels, value: {app.kubernetes.io/name: my-app}}
+
+  - it: adds a pdb when the hpa keeps more than one replica
+    template: templates/pdb.yaml
+    set:
+      autoscaling.enabled: true
+    asserts:
+      - hasDocuments: {count: 1}

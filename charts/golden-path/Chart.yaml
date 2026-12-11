@@ -1,0 +1,5 @@
+apiVersion: v2
+name: golden-path
+description: Shared chart for every app on the platform, with safe defaults.
+type: application
+version: 0.1.0

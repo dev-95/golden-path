@@ -1,0 +1,13 @@
+# Required values plus every optional feature, used by helm lint and the chart tests.
+team: platform
+env: dev
+image:
+  repository: ghcr.io/example/app
+  tag: 1.2.3
+envVars:
+  LOG_LEVEL: info
+ingress:
+  enabled: true
+  host: app.localhost
+autoscaling:
+  enabled: true

@@ -1,0 +1,54 @@
+# Generates one Application per app per environment, named <app>-<env>.
+# An app is deployed to an environment when both of these exist:
+#   apps/<app>/  and  envs/<env>/<app>.yaml
+# Only dev is listed for now. Stage and prod are added in M3.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/dev-95/golden-path
+              revision: main
+              directories:
+                - path: apps/*
+          - git:
+              repoURL: https://github.com/dev-95/golden-path
+              revision: main
+              # Both generators set "path", so this one is prefixed.
+              pathParamPrefix: envFile
+              files:
+                - path: "envs/dev/{{ .path.basename }}.yaml"
+  template:
+    metadata:
+      name: "{{ .path.basename }}-{{ .envFile.path.basename }}"
+      labels:
+        app.kubernetes.io/name: "{{ .path.basename }}"
+        env: "{{ .envFile.path.basename }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/dev-95/golden-path
+        targetRevision: main
+        path: charts/golden-path
+        helm:
+          releaseName: "{{ .path.basename }}"
+          valueFiles:
+            - "../../{{ .path.path }}/values.yaml"
+            - "../../{{ .envFile.path.path }}/{{ .envFile.path.filename }}"
+          # Wins over the files above, so an app cannot claim another environment.
+          valuesObject:
+            env: "{{ .envFile.path.basename }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .envFile.path.basename }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

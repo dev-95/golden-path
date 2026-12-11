@@ -1,0 +1,90 @@
+suite: deployment defaults
+templates:
+  - templates/deployment.yaml
+release:
+  name: my-app
+  namespace: dev
+set:
+  team: platform
+  env: dev
+  image.repository: ghcr.io/example/app
+  image.tag: 1.2.3
+tests:
+  - it: uses the release name and the pinned image
+    asserts:
+      - equal: {path: metadata.name, value: my-app}
+      - equal: {path: metadata.namespace, value: dev}
+      - equal: {path: "spec.template.spec.containers[0].image", value: "ghcr.io/example/app:1.2.3"}
+      - equal: {path: spec.replicas, value: 1}
+
+  - it: sets the standard labels on the Deployment and its pods
+    asserts:
+      - equal: &labels
+          path: metadata.labels
+          value:
+            app.kubernetes.io/name: my-app
+            app.kubernetes.io/part-of: golden-path
+            team: platform
+            env: dev
+      - equal:
+          <<: *labels
+          path: spec.template.metadata.labels
+
+  - it: sets CPU and memory requests and limits
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+
+  - it: keeps the other resource defaults when a team overrides one
+    set:
+      resources.limits.memory: 256Mi
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].resources.limits.memory", value: 256Mi}
+      - equal: {path: "spec.template.spec.containers[0].resources.limits.cpu", value: 250m}
+
+  - it: probes /healthz by default
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].livenessProbe.httpGet.path", value: /healthz}
+      - equal: {path: "spec.template.spec.containers[0].readinessProbe.httpGet.path", value: /healthz}
+
+  - it: lets a team override a probe path
+    set:
+      probes.readiness.path: /ready
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].readinessProbe.httpGet.path", value: /ready}
+      - equal: {path: "spec.template.spec.containers[0].livenessProbe.httpGet.path", value: /healthz}
+
+  - it: runs locked down and as non-root
+    asserts:
+      - equal: {path: spec.template.spec.automountServiceAccountToken, value: false}
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile: {type: RuntimeDefault}
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+
+  - it: passes environment variables through
+    set:
+      envVars: {LOG_LEVEL: debug}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: LOG_LEVEL, value: debug}
+
+  - it: leaves replicas to the HPA when autoscaling is on
+    set:
+      autoscaling.enabled: true
+    asserts:
+      - notExists: {path: spec.replicas}
