@@ -1,5 +1,5 @@
 image:
-  tag: "0.1.0"
+  tag: "1fe5d35c50e35843f17a267fb9991e49b92ff6bb"
 ingress:
   enabled: true
   host: hello-api.stage.localhost
