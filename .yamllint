@@ -1,0 +1,14 @@
+extends: default
+
+ignore:
+  - .venv/
+  # Helm templates are not valid YAML until rendered.
+  - charts/*/templates/
+
+rules:
+  document-start: disable
+  line-length:
+    max: 140
+  truthy:
+    # GitHub Actions uses "on" as a key.
+    check-keys: false

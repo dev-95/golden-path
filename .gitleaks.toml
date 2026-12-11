@@ -1,0 +1,4 @@
+title = "golden-path"
+
+[extend]
+useDefault = true

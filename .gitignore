@@ -1,0 +1,30 @@
+# Secrets and local credentials
+.env
+.env.*
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Helm
+charts/*/charts/
+*.tgz
+
+# Terraform (M6)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+
+# Editors, OS, local tooling
+.idea/
+.vscode/
+.DS_Store
+.claude/settings.local.json
