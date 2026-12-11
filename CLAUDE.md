@@ -161,9 +161,10 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Proof: `hello-api-dev` is Synced/Healthy from `main` on GitHub, and `/healthz` returns 200 through the ingress. CI passed for the M2 push, including the new chart, kubeconform and pytest checks.
   - Dev URL: http://hello-api.dev.localhost:8080
   - Next: M3 (image build to GHCR, stage and prod, promotion PRs).
-- 2026-12-11: **M3 built, waiting on the first GHCR push.** `build-image.yml` builds changed apps, pushes `ghcr.io/dev-95/<app>:<git-sha>` and commits the tag to `envs/dev`. Stage and prod exist for `hello-api`. `make promote` opens the promotion PR. `make load-image` is gone. Docs in `docs/promotion.md`.
-  - Tested: 15 script tests in `make test`, and in a throwaway cluster with local images: deploy to dev, promote to stage and prod, then `git revert` of the prod promotion. Each step changed only its own environment.
-  - Not tested yet: the build workflow on GitHub, pulling from GHCR, and a real promotion PR.
-  - Known issue: stage and prod start on tag `0.1.0`, which was only ever loaded into the current cluster by hand. A new cluster cannot pull it, so promote both environments to a GHCR image before recreating the cluster.
+- 2026-12-11: **M3 done.** `build-image.yml` builds changed apps, pushes `ghcr.io/dev-95/<app>:<git-sha>` and commits the tag to `envs/dev`. Stage and prod exist for `hello-api`. `make promote` opens the promotion PR. `make load-image` is gone. Docs in `docs/promotion.md`.
+  - Proof: the first build on GitHub deployed `1fe5d35` to dev, PR 1 promoted it to stage and PR 2 to prod. All three apps are Synced/Healthy on that GHCR image, and the bot commit did not start another build.
+  - Rollback by `git revert` was tested in a throwaway cluster and in `make test`, not on the real prod app.
+  - Known issue: `0.1.0` was never pushed to GHCR, so reverting PR 1 or PR 2 would fail to pull on a new cluster. Later promotions do not have this problem.
   - Known issue: reviews are not enforced until `main` has a branch protection rule (see Limits in `docs/promotion.md`).
-  - Next: push, run `build-image` once, make the `hello-api` package public, promote to stage and prod, then M4.
+  - Screenshots: `docs/images/m3-argocd-envs.png`, `docs/images/m3-promotion-pr.png`.
+  - Next: M4 (Kyverno policies, Audit first, then Enforce).
