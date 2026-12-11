@@ -69,6 +69,9 @@ check make "$MAKE_VERSION" minor \
 check yamllint "$YAMLLINT_VERSION" minor \
   "sudo apt-get install -y pipx && pipx install yamllint==$YAMLLINT_VERSION && pipx ensurepath" \
   yamllint --version
+check gh "$GH_VERSION" major \
+  "sudo apt-get install -y gh && gh auth login" \
+  gh --version
 
 echo
 if ((problems > 0)); then

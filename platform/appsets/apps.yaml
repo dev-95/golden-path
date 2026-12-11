@@ -1,7 +1,8 @@
 # Generates one Application per app per environment, named <app>-<env>.
 # An app is deployed to an environment when both of these exist:
 #   apps/<app>/  and  envs/<env>/<app>.yaml
-# Only dev is listed for now. Stage and prod are added in M3.
+# Every environment syncs from main only. Stage and prod change when a promotion PR
+# is merged (docs/promotion.md).
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -24,7 +25,7 @@ spec:
               # Both generators set "path", so this one is prefixed.
               pathParamPrefix: envFile
               files:
-                - path: "envs/dev/{{ .path.basename }}.yaml"
+                - path: "envs/*/{{ .path.basename }}.yaml"
   template:
     metadata:
       name: "{{ .path.basename }}-{{ .envFile.path.basename }}"

@@ -1,0 +1,6 @@
+image:
+  tag: "0.1.0"
+replicas: 2
+ingress:
+  enabled: true
+  host: hello-api.prod.localhost

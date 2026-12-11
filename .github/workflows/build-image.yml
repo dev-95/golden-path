@@ -1,0 +1,107 @@
+# Build changed apps, push ghcr.io/<owner>/<app>:<git-sha>, then point dev at the new tag.
+#
+# The commit made by the last job cannot start this workflow again:
+#   - it only touches envs/, which the path filter below does not match
+#   - GitHub does not start workflows for pushes made with GITHUB_TOKEN
+name: build-image
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time, so dev tags are written in order. If GitHub drops a queued run,
+# the next one still builds its apps (see scripts/changed-apps.sh).
+concurrency:
+  group: build-image
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  changes:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      apps: ${{ steps.changed.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changed
+        run: |
+          apps=$(./scripts/changed-apps.sh)
+          echo "Apps to build: $apps"
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.apps != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        app: ${{ fromJSON(needs.changes.outputs.apps) }}
+    env:
+      APP: ${{ matrix.app }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.app }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          docker build \
+            --build-arg "VERSION=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE" "apps/$APP"
+      - name: Push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker logout ghcr.io
+
+  deploy-dev:
+    needs: [changes, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      APPS: ${{ needs.changes.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+      - name: Commit the new tags to envs/dev
+        run: |
+          for app in $(jq -r '.[]' <<< "$APPS"); do
+            ./scripts/image-tag.sh set "envs/dev/$app.yaml" "$GITHUB_SHA"
+          done
+          if git diff --quiet; then
+            echo "dev already uses $GITHUB_SHA"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "deploy(dev): $(jq -r 'join(", ")' <<< "$APPS") to ${GITHUB_SHA:0:12}" -- envs/dev
+          # main may have moved while the image was building.
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            echo "Push $attempt failed, rebasing on main"
+            git pull --rebase origin main
+          done
+          exit 1

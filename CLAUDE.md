@@ -159,6 +159,11 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Next: M2 (shared Helm chart, hello-api in dev).
 - 2026-12-11: **M2 done.** Shared chart with schema and 24 helm-unittest tests, `hello-api` with pytest tests, ApplicationSet generating `<app>-<env>` (dev only for now), and `make test` running yamllint, helm lint, helm-unittest 1.3.0, kubeconform 0.8.0 and pytest 9.2.0. The last three install into `.tools/`.
   - Proof: `hello-api-dev` is Synced/Healthy from `main` on GitHub, and `/healthz` returns 200 through the ingress. CI passed for the M2 push, including the new chart, kubeconform and pytest checks.
-  - Until M3 the image is built and loaded by hand with `make load-image APP=hello-api`. Repeat it after `make cluster-up` creates a new cluster.
   - Dev URL: http://hello-api.dev.localhost:8080
   - Next: M3 (image build to GHCR, stage and prod, promotion PRs).
+- 2026-12-11: **M3 built, waiting on the first GHCR push.** `build-image.yml` builds changed apps, pushes `ghcr.io/dev-95/<app>:<git-sha>` and commits the tag to `envs/dev`. Stage and prod exist for `hello-api`. `make promote` opens the promotion PR. `make load-image` is gone. Docs in `docs/promotion.md`.
+  - Tested: 15 script tests in `make test`, and in a throwaway cluster with local images: deploy to dev, promote to stage and prod, then `git revert` of the prod promotion. Each step changed only its own environment.
+  - Not tested yet: the build workflow on GitHub, pulling from GHCR, and a real promotion PR.
+  - Known issue: stage and prod start on tag `0.1.0`, which was only ever loaded into the current cluster by hand. A new cluster cannot pull it, so promote both environments to a GHCR image before recreating the cluster.
+  - Known issue: reviews are not enforced until `main` has a branch protection rule (see Limits in `docs/promotion.md`).
+  - Next: push, run `build-image` once, make the `hello-api` package public, promote to stage and prod, then M4.

@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:  # build-image.yml runs these checks before it publishes
 
 permissions:
   contents: read
