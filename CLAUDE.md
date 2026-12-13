@@ -179,7 +179,10 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Known issue: `kyverno apply policies/` applies nothing and exits 0 because of the test files in that directory. Use `scripts/check-policies.sh`.
   - Screenshots: `docs/images/m4-argocd-kyverno.png`, `docs/images/m4-ci-blocked.png` (local `make test`), `docs/images/m4-admission-denied.png`.
   - Next: M5 (`make onboard`, second sample app).
-- 2026-12-13: **M5 in progress.** `make onboard` works, and autoscaling in prod now agrees with the replica policy. Both were rehearsed on a throwaway cluster with Argo CD and the policies in Deny.
+- 2026-12-13: **M5 done.** `make onboard` scaffolds an app, and `worker` was onboarded with it plus one PR. Autoscaling in prod now agrees with the replica policy. Docs in `docs/onboarding.md`.
+  - Proof: PR 3 took `worker` from `make onboard` to healthy in dev in 11:56, including about 6 minutes lost to a failed image push. `worker-dev` is Synced/Healthy and answers at http://worker.dev.localhost:8080. Stage and prod have no `worker` until it is promoted.
+  - Failure: GHCR rejected the first push with `unknown blob`. PR 4 added retries (`scripts/push-image.sh`). The next push worked first time, so the retry has only been tested with a fake docker.
   - Decision: the scaffold writes the tag `not-built`, and the ApplicationSet skips it, so a new app does not appear as broken pods in stage and prod.
-  - Decision: an autoscaled Deployment starts at `minReplicas`, and Argo CD ignores replica changes made by the autoscaler (`kube-controller-manager`, or `k3s` on this cluster).
-  - Next: onboard `worker` with one PR, time it, and record the time in `docs/onboarding.md`.
+  - Decision: an autoscaled Deployment starts at `minReplicas`, and Argo CD ignores replica changes made by the autoscaler (`kube-controller-manager`, or `k3s` on this cluster). Tested on a throwaway cluster. No app on the real one uses autoscaling.
+  - Screenshot: `docs/images/m5-worker-onboarded.png`.
+  - Next: let `deploy-dev` push with a deploy key, so a ruleset can protect `main`. Then M6 (optional) or M7.

@@ -68,3 +68,26 @@ autoscaling:
 ```
 
 With autoscaling on, `replicas` is ignored and `minReplicas` must be at least 2.
+
+## How long it took for `worker`
+
+`worker` was onboarded on 2026-12-13 with `make onboard`, its own code and [one pull request](https://github.com/dev-95/golden-path/pull/3). From `make onboard` to healthy in dev took **11 minutes 56 seconds**. About half of that was a failed image push.
+
+| Step | Time |
+|---|---|
+| `make onboard`, add the code, `make test`, open the PR | 0:53 |
+| CI on the PR | 0:44 |
+| Waiting for the merge | 1:11 |
+| CI again and the image build, until the push failed | 1:14 |
+| Finding the cause and opening [a fix](https://github.com/dev-95/golden-path/pull/4) | 2:22 |
+| Waiting for that merge, then starting the build by hand | 2:28 |
+| CI, build and push, and the commit to `envs/dev` | 1:13 |
+| Argo CD notices the commit and the app becomes healthy | 1:51 |
+
+The code was written by Claude Code from the `hello-api` example, so the first row is not how long a team would need to write an app.
+
+**What failed:** every layer of the image was uploaded, then GHCR rejected the manifest with `unknown blob`. The same image pushed without trouble a few minutes later, so it looks like a temporary registry fault. The build tried only once, so one bad answer stopped the deploy. It now tries up to four times. Dev was never pointed at the missing image, because the tag is only committed after a successful push.
+
+![Argo CD with worker-dev synced and healthy](images/m5-worker-onboarded.png)
+
+Without the failure the same steps add up to about 6 minutes. That is an estimate, not a second run.

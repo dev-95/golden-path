@@ -12,7 +12,7 @@ make promote stage -> prod     ->  PR, review, merge     ->  Argo CD syncs prod
 
 When a change under `apps/` reaches `main`, `.github/workflows/build-image.yml` runs the CI checks, builds each changed app, and pushes `ghcr.io/dev-95/<app>:<git-sha>`. It then commits that tag to `envs/dev/<app>.yaml`. The tag is the full commit SHA, so a running image can always be traced to its source.
 
-The bot commit does not start another build. It only changes `envs/`, which the workflow does not watch, and GitHub does not start workflows for pushes made with the built-in token.
+The bot commit does not start another build. It only changes `envs/`, which the workflow does not watch. The job pushes it with a deploy key, see [github-settings.md](github-settings.md).
 
 A failed image push is retried, because GHCR sometimes rejects a good image with `unknown blob`. If a build fails or is skipped, the next run picks it up, because it compares the app with the commit dev is running. To retry by hand, run `gh workflow run build-image.yml`.
 
@@ -54,4 +54,4 @@ A rollback only changes one environment. If dev also has the bad version, fix it
 
 ## Limits
 
-Nothing in this repo forces a review. That takes a branch protection rule on `main` in GitHub, and the rule must still let the build workflow push its dev commit. In production I would give that job its own GitHub App identity and allow only that identity to bypass the rule.
+Files in this repo cannot force a pull request or a passing check. That takes a ruleset on `main`, described in [github-settings.md](github-settings.md). It asks for no approvals, because one person maintains this repo and GitHub does not let you approve your own pull request. A team should require at least one.
