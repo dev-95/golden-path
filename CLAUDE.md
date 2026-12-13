@@ -172,7 +172,11 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Known issue: reviews are not enforced until `main` has a branch protection rule (see Limits in `docs/promotion.md`).
   - Screenshots: `docs/images/m3-argocd-envs.png`, `docs/images/m3-promotion-pr.png`.
   - Next: M4 (Kyverno policies, Audit first, then Enforce).
-- 2026-12-13: **M4 in progress.** Kyverno Application, seven policies in Audit, 69 policy tests and the CI check are written and pass locally. Rehearsed on a throwaway cluster, including Deny mode.
+- 2026-12-13: **M4 done.** Kyverno 1.20.0 (chart 3.10.0) runs through Argo CD. Seven policies in Deny, 69 policy test cases, and every rendered app is checked by `make test` and CI. Docs in `docs/policies.md`, ADR 0003.
+  - Proof: PolicyReports for dev, stage and prod were clean in Audit, with no changes needed to `hello-api`. In Deny, a `:latest` pod was rejected at admission (server-side dry run), and `make test` failed for a `:latest` tag on a throwaway branch. That branch was not pushed, so the failure was not shown on GitHub.
   - Decision: use `ValidatingPolicy`. Kyverno 1.20 no longer runs `ClusterPolicy`, and its CLI rejects it.
   - Decision: policies select namespaces with `namespaceSelector`, not CEL. Tested in the CLI, at admission and in background scans, with a control policy that had no exclusion.
-  - Next: push, check the PolicyReports on the real cluster, switch to Deny, capture the proof, write docs/policies.md and ADR 0003.
+  - Known issue: `kyverno apply policies/` applies nothing and exits 0 because of the test files in that directory. Use `scripts/check-policies.sh`.
+  - Known issue: autoscaling in prod is blocked by the replica policy (see Limits in `docs/policies.md`).
+  - Screenshots: `docs/images/m4-argocd-kyverno.png`. Still to add: `m4-ci-blocked.png` and `m4-admission-denied.png`. Their output is in `docs/policies.md` as text.
+  - Next: M5 (`make onboard`, second sample app).
