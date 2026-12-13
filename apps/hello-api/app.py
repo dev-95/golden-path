@@ -31,7 +31,8 @@ def main():
     # every pod shutdown wait for the full grace period.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     port = int(os.environ.get("PORT", "8080"))
-    print(f"listening on {port}", flush=True)
+    version = os.environ.get("APP_VERSION", "unknown")
+    print(f"hello-api {version} listening on {port}", flush=True)
     ThreadingHTTPServer(("", port), Handler).serve_forever()
 
 
