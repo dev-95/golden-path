@@ -39,8 +39,9 @@ image:
 ## How it works
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph github[GitHub]
+    direction TB
     pr[Pull request] --> ci[CI checks]
     ci -->|merge| main[main]
     main -->|app code| build[Build image]
@@ -49,16 +50,14 @@ flowchart TB
   end
 
   subgraph k3d[k3d cluster]
+    direction TB
     argo[Argo CD] --> kyverno[Kyverno]
-    kyverno --> envs
-    subgraph envs[Environments]
-      direction LR
-      dev[dev] -.->|promote PR| stage[stage] -.->|promote PR| prod[prod]
-    end
+    kyverno --> dev[dev]
+    dev -.->|promote PR| stage[stage]
+    stage -.->|promote PR| prod[prod]
   end
 
-  main -->|sync| argo
-  ghcr -.->|images| envs
+  github -->|sync, images| k3d
 ```
 
 - **Deploy:** merging app code builds an image tagged with the Git commit. The build commits that tag to `envs/dev`, and Argo CD deploys it.
