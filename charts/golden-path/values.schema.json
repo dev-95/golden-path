@@ -53,6 +53,15 @@
         "readiness": { "$ref": "#/definitions/probe" }
       }
     },
+    "shutdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delaySeconds", "gracePeriodSeconds"],
+      "properties": {
+        "delaySeconds": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "gracePeriodSeconds": { "type": "integer", "minimum": 2, "maximum": 3600 }
+      }
+    },
     "runAsUser": { "type": "integer", "minimum": 1 },
     "ingress": {
       "type": "object",

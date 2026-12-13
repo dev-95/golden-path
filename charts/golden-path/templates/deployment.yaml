@@ -16,6 +16,10 @@ spec:
       labels:
         {{- include "golden-path.labels" . | nindent 8 }}
     spec:
+      {{- if le (int .Values.shutdown.gracePeriodSeconds) (int .Values.shutdown.delaySeconds) }}
+      {{- fail "shutdown.gracePeriodSeconds must be greater than shutdown.delaySeconds, or the app is killed before it can stop cleanly" }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.shutdown.gracePeriodSeconds }}
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -51,6 +55,11 @@ spec:
               port: http
             initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          lifecycle:
+            # Keep serving until the ingress has stopped sending traffic to this pod.
+            preStop:
+              sleep:
+                seconds: {{ .Values.shutdown.delaySeconds }}
           securityContext:
             privileged: false
             allowPrivilegeEscalation: false

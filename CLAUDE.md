@@ -185,4 +185,8 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Decision: the scaffold writes the tag `not-built`, and the ApplicationSet skips it, so a new app does not appear as broken pods in stage and prod.
   - Decision: an autoscaled Deployment starts at `minReplicas`, and Argo CD ignores replica changes made by the autoscaler (`kube-controller-manager`, or `k3s` on this cluster). Tested on a throwaway cluster. No app on the real one uses autoscaling.
   - Screenshot: `docs/images/m5-worker-onboarded.png`.
-  - Next: let `deploy-dev` push with a deploy key, so a ruleset can protect `main`. Then M6 (optional) or M7.
+- 2026-12-13: **`main` is protected, and releases no longer drop requests.** `deploy-dev` pushes with a deploy key, the only thing that can bypass the ruleset. Settings are in `docs/github-settings.md`.
+  - Proof: PR 6 went through the whole path. Checks passed, the human merged it, `deploy-dev` committed the tag to `main` with the deploy key, and `hello-api-dev` runs `3c0d16e`. Stage and prod did not change. A direct push to `main` was rejected (`docs/images/m5-push-rejected.png`).
+  - Failure: `hello-api` returned `Bad Gateway` during that release, because the old pod stopped while the ingress still sent it requests. The chart now waits 5 seconds before stopping a pod. On a throwaway cluster, 10 rollouts per case went from 1,217 failed requests out of 18,933 to 0 out of 18,703 (`docs/promotion.md`).
+  - Known issue: a change to the shared chart reaches dev, stage and prod at the same time (see Limits in `docs/promotion.md`).
+  - Next: M6 (optional) or M7.
