@@ -60,3 +60,28 @@ tests:
     set: {ingress.enabled: true}
     asserts:
       - failedTemplate: {errorPattern: "ingress/host"}
+
+  - it: rejects a grace period equal to the shutdown delay
+    set: {shutdown: {delaySeconds: 30, gracePeriodSeconds: 30}}
+    asserts:
+      - failedTemplate: {errorPattern: "gracePeriodSeconds must be greater than shutdown.delaySeconds"}
+
+  - it: accepts a grace period just above the shutdown delay
+    set: {shutdown: {delaySeconds: 30, gracePeriodSeconds: 31}}
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: rejects switching the shutdown delay off
+    set: {shutdown.delaySeconds: 0}
+    asserts:
+      - failedTemplate: {errorPattern: "shutdown/delaySeconds"}
+
+  - it: rejects a shutdown delay that is not a number
+    set: {shutdown.delaySeconds: 5s}
+    asserts:
+      - failedTemplate: {errorPattern: "shutdown/delaySeconds"}
+
+  - it: rejects removing the grace period
+    set: {shutdown.gracePeriodSeconds: null}
+    asserts:
+      - failedTemplate: {errorPattern: "shutdown"}

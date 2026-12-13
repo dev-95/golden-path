@@ -89,3 +89,15 @@ tests:
       autoscaling: {enabled: true, minReplicas: 3}
     asserts:
       - equal: {path: spec.replicas, value: 3}
+
+  - it: keeps serving for a moment before it stops
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds", value: 5}
+      - equal: {path: spec.template.spec.terminationGracePeriodSeconds, value: 30}
+
+  - it: lets an app change the shutdown times
+    set:
+      shutdown: {delaySeconds: 10, gracePeriodSeconds: 120}
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds", value: 10}
+      - equal: {path: spec.template.spec.terminationGracePeriodSeconds, value: 120}

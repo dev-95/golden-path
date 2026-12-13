@@ -6,6 +6,7 @@ You need a name for your app, a name for your team, and code that runs in a cont
 
 - Listen on port 8080. Use another port by setting `port` in `values.yaml`.
 - Answer `/healthz` with a 2xx status when it is healthy.
+- Stop cleanly on SIGTERM, within 25 seconds. If it needs longer, raise `shutdown.gracePeriodSeconds` in `values.yaml`.
 - Run as a non-root user, and write files only to `/tmp`. The rest of the filesystem is read-only.
 
 `apps/hello-api/` is a small working example, including the Dockerfile and tests.

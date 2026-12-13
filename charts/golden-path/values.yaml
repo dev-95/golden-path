@@ -44,6 +44,14 @@ probes:
     initialDelaySeconds: 2
     periodSeconds: 5
 
+shutdown:
+  # How long a stopping pod keeps serving before the app is told to stop. The ingress needs a
+  # moment to notice, and without this wait it sends requests to a pod that is already gone.
+  delaySeconds: 5
+  # Total time before the pod is killed, including the delay. Must be greater than delaySeconds.
+  # Raise it if the app needs longer to finish its work.
+  gracePeriodSeconds: 30
+
 # UID and GID the container runs as. Root (0) is rejected.
 runAsUser: 10001
 

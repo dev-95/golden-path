@@ -48,10 +48,29 @@ Reverting an app's first promotion to an environment sets its tag back to `not-b
 
 A rollback only changes one environment. If dev also has the bad version, fix it with a new commit under `apps/`.
 
+## Requests during a release
+
+A release replaces pods one by one. PR 6 showed a `Bad Gateway` while `hello-api` was being replaced in dev: the old pod stopped at once, but the ingress kept sending it requests for a moment. The shared chart now keeps a stopping pod serving for 5 more seconds (`shutdown.delaySeconds`).
+
+Measured on 2026-12-13 on a throwaway k3d cluster with one server and two agents, sending 50 requests per second to `hello-api` through the ingress during 10 rollouts per row:
+
+| Chart | Replicas | Requests | Failed |
+|---|---|---|---|
+| Before | 1 (dev) | 8,167 | 522 (72 were 502, 450 timed out) |
+| Before | 2 (prod) | 10,766 | 695 (81 were 502, 614 timed out) |
+| After | 1 (dev) | 7,776 | 0 |
+| After | 2 (prod) | 10,927 | 0 |
+
+A second replica did not help, because the ingress kept sending requests to the pod that had stopped. The client gave up on a request after 10 seconds. `hello-api` answers in milliseconds. An app with slow requests also has to finish them after it gets SIGTERM, within `shutdown.gracePeriodSeconds` (30 by default, including the delay).
+
 ## What is tested
 
 `make test-scripts` runs the promotion and rollback steps against a local Git remote with a fake `gh`. The same steps were also run by hand on a throwaway k3d cluster with Argo CD: deploy to dev, promote to stage, promote to prod, then revert. Each step changed only its own environment, and after the revert prod served the old version again.
 
 ## Limits
 
-Files in this repo cannot force a pull request or a passing check. That takes a ruleset on `main`, described in [github-settings.md](github-settings.md). It asks for no approvals, because one person maintains this repo and GitHub does not let you approve your own pull request. A team should require at least one.
+**The rules on `main` live on GitHub, not in this repo.** A ruleset requires a pull request and passing checks, see [github-settings.md](github-settings.md). A copy of this repo does not have it until someone sets it up. It asks for no approvals, because one person maintains this repo and GitHub does not let you approve your own pull request. A team should require at least one.
+
+**A change to the shared chart reaches dev, stage and prod at the same time.** Promotion only moves the image tag. Every environment reads `charts/golden-path` from `main`, so merging a chart change updates all apps everywhere, within minutes, and restarts their pods if the pod template changed. A mistake in the chart is not caught in dev first. CI renders and checks every app in every environment, but it does not run them.
+
+A team would fix this by releasing the chart in versions. Each chart change gets a version number and is published to a registry, for example as an OCI artifact in GHCR. Each `envs/<env>/<app>.yaml` then names the chart version it uses, and `make promote` moves that version from dev to stage to prod the same way it moves the image tag. This is not built here.
