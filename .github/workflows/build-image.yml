@@ -1,8 +1,7 @@
 # Build changed apps, push ghcr.io/<owner>/<app>:<git-sha>, then point dev at the new tag.
 #
-# The commit made by the last job cannot start this workflow again:
-#   - it only touches envs/, which the path filter below does not match
-#   - GitHub does not start workflows for pushes made with GITHUB_TOKEN
+# The commit made by the last job cannot start this workflow again, because it only touches
+# envs/, which the path filter below does not match.
 name: build-image
 
 on:
@@ -78,14 +77,17 @@ jobs:
   deploy-dev:
     needs: [changes, build]
     runs-on: ubuntu-24.04
+    # This environment is limited to main and holds the deploy key. See docs/github-settings.md.
+    environment: deploy-dev
     permissions:
-      contents: write
+      contents: read
     env:
       APPS: ${{ needs.changes.outputs.apps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: main
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
       - name: Commit the new tags to envs/dev
         run: |
           for app in $(jq -r '.[]' <<< "$APPS"); do

@@ -95,4 +95,4 @@ Kubernetes fills in `replicas: 1` when a Deployment leaves it out, before Kyvern
 
 - **System namespaces are not checked.** `kube-system`, `kube-public`, `kube-node-lease`, `argocd` and `kyverno` are excluded in each policy, and all but `kyverno` also in `platform/kyverno/values.yaml` (the chart adds that one itself). A new platform namespace has to be added to both.
 - **If Kyverno crashes, changes in dev, stage and prod are rejected** until it is back. Running pods and the system namespaces are not affected. If it is shut down cleanly, it removes its webhook first and changes are let in unchecked. Both were seen on a test cluster. Production would run three replicas.
-- **Nothing forces CI to pass before a merge** until `main` has a branch protection rule. Admission still blocks the deploy.
+- **CI only blocks a merge if `main` has the ruleset** in [github-settings.md](github-settings.md). Without it, admission still blocks the deploy.
