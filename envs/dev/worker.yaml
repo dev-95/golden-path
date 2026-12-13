@@ -1,0 +1,5 @@
+image:
+  tag: "not-built"
+ingress:
+  enabled: true
+  host: worker.dev.localhost

@@ -1,0 +1,6 @@
+image:
+  tag: "not-built"
+replicas: 2
+ingress:
+  enabled: true
+  host: worker.prod.localhost
