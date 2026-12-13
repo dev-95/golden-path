@@ -178,5 +178,5 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Decision: policies select namespaces with `namespaceSelector`, not CEL. Tested in the CLI, at admission and in background scans, with a control policy that had no exclusion.
   - Known issue: `kyverno apply policies/` applies nothing and exits 0 because of the test files in that directory. Use `scripts/check-policies.sh`.
   - Known issue: autoscaling in prod is blocked by the replica policy (see Limits in `docs/policies.md`).
-  - Screenshots: `docs/images/m4-argocd-kyverno.png`. Still to add: `m4-ci-blocked.png` and `m4-admission-denied.png`. Their output is in `docs/policies.md` as text.
+  - Screenshots: `docs/images/m4-argocd-kyverno.png`, `docs/images/m4-ci-blocked.png` (local `make test`), `docs/images/m4-admission-denied.png`.
   - Next: M5 (`make onboard`, second sample app).

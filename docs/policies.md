@@ -20,7 +20,7 @@ The policies are `ValidatingPolicy` resources with `validationActions: [Deny]`. 
 
 ## What a blocked change looks like
 
-In CI, and locally with `make test`, after setting the dev tag to `latest`:
+`make test`, which CI also runs, after setting the dev tag to `latest` ([screenshot](images/m4-ci-blocked.png), taken locally):
 
 ```
 FAIL .build/dev/hello-api.yaml
@@ -28,7 +28,7 @@ policy disallow-latest-tag -> resource dev/Deployment/hello-api failed:
 1 - validation Images must use a fixed tag or a digest, not :latest or no tag. Set image.tag to a Git SHA.
 ```
 
-In the cluster, for a pod that skipped the pull request:
+In the cluster, for a pod that skipped the pull request ([screenshot](images/m4-admission-denied.png)):
 
 ```
 $ kubectl apply --dry-run=server -n dev -f latest-pod.yaml
