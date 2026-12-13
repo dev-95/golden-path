@@ -1,5 +1,5 @@
 image:
-  tag: "1fe5d35c50e35843f17a267fb9991e49b92ff6bb"
+  tag: "3c0d16e5d372e10691b9795be6f682ff6f12d762"
 ingress:
   enabled: true
   host: hello-api.dev.localhost
