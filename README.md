@@ -6,7 +6,9 @@ A small internal developer platform. An app team adds one folder and opens one p
 
 It runs on a laptop, costs nothing, and is built with Argo CD, Helm, Kyverno and GitHub Actions on k3d. This is a portfolio project: everything described here is built and tested, but it has no real users.
 
-**At a glance:** [new app in dev in about 6 minutes](docs/onboarding.md#how-long-it-took-for-worker) (estimated; 11m56s measured with a registry failure) · [0 failed requests during rollouts](docs/promotion.md#requests-during-a-release) (was 1,217) · [7 policies enforced](docs/policies.md) in CI and at admission · [`main` protected](docs/github-settings.md) by a pull request and 2 required checks
+**At a glance:** [new app live in dev 12 minutes after `make onboard`](docs/onboarding.md#how-long-it-took-for-worker) (about 6 without a registry glitch) · [0 failed requests during rollouts](docs/promotion.md#requests-during-a-release) (was 1,217) · [7 policies enforced](docs/policies.md) in CI and at admission · [`main` protected](docs/github-settings.md) by a pull request and 2 required checks
+
+![Argo CD showing the platform and app environments synced](docs/images/m5-worker-onboarded.png)
 
 ## The problem
 
@@ -37,30 +39,29 @@ image:
 ## How it works
 
 ```mermaid
-flowchart LR
-  team([App team]) -->|pull request| checks[CI checks<br/>chart, schema, policies, tests]
-  checks -->|merge| main[(main branch)]
-  main -->|app code changed| build[Build image]
-  build -->|push| ghcr[(GHCR)]
-  build -->|commit new tag to envs/dev| main
-  main -->|make promote<br/>one PR per environment| checks
+flowchart TB
+  subgraph github[GitHub]
+    pr[Pull request] --> ci[CI checks]
+    ci -->|merge| main[main]
+    main -->|app code| build[Build image]
+    build -->|new dev tag| main
+    build -->|push| ghcr[GHCR]
+  end
 
-  subgraph cluster[k3d cluster]
-    argo[Argo CD] --> kyverno{Kyverno<br/>admission}
+  subgraph k3d[k3d cluster]
+    argo[Argo CD] --> kyverno[Kyverno]
     kyverno --> dev[dev]
     kyverno --> stage[stage]
     kyverno --> prod[prod]
   end
 
-  argo -.->|watches| main
-  ghcr -.->|images| cluster
+  main -->|sync| argo
+  ghcr -.->|images| k3d
 ```
 
 - **Deploy:** merging app code builds an image tagged with the Git commit. The build commits that tag to `envs/dev`, and Argo CD deploys it.
 - **Promote:** `make promote` opens a pull request that copies the tag from dev to stage, then from stage to prod. It changes one line.
-- **Guard:** `main` only accepts pull requests with passing checks. Anything that skips CI is still rejected by Kyverno in the cluster.
-
-![Argo CD showing the platform and app environments synced](docs/images/m5-worker-onboarded.png)
+- **Guard:** `main` only accepts pull requests with passing checks, apart from the build's tag commit to `envs/dev`, made with a deploy key. Anything that skips CI is still rejected by Kyverno in the cluster.
 
 ## Guardrails
 
@@ -74,13 +75,23 @@ flowchart LR
 | `require-team-label` | Workloads without a `team` label | Everything running needs an owner |
 | `require-prod-replicas` | Fewer than 2 replicas in prod | One crash would take the app down |
 
-System namespaces are excluded, so the platform can never block itself. Each policy has passing and failing test cases. More in [policies.md](docs/policies.md).
+System namespaces are excluded, so policies don't block the platform's own components. Each policy has passing and failing test cases. More in [policies.md](docs/policies.md).
 
 ![make test output: the disallow-latest-tag policy fails hello-api in dev](docs/images/m4-ci-blocked.png)
 
-*In the checks: `make test`, which CI also runs, fails when `hello-api` is set to `:latest`.*
+*In the checks: with `hello-api` set to `:latest`, the policy unit tests pass, then the rendered manifest for dev fails `disallow-latest-tag`.*
 
-![kubectl output: the admission webhook denies a pod that uses the latest tag](docs/images/m4-admission-denied.png)
+```
+$ grep image: latest-pod.yaml
+      image: ghcr.io/dev-95/hello-api:latest
+
+$ kubectl apply --dry-run=server --context k3d-golden-path -n dev -f latest-pod.yaml
+Error from server: error when creating "latest-pod.yaml":
+admission webhook "vpol.validate.kyverno.svc-fail-ec8ebbf5" denied the request:
+Policy disallow-latest-tag failed: Images must use a fixed tag or a digest,
+not :latest or no tag. Set image.tag to a Git SHA.
+exit code: 1
+```
 
 *In the cluster: Kyverno rejects a `:latest` pod applied with `kubectl`, bypassing CI.*
 
@@ -168,6 +179,6 @@ Nothing. The cluster runs locally, and GitHub Actions and GHCR are free for publ
 | `platform/` | What Argo CD installs: itself, Kyverno, namespaces, apps |
 | `docs/` | [Onboarding](docs/onboarding.md), [promotion](docs/promotion.md), [policies](docs/policies.md), [GitHub settings](docs/github-settings.md), [decisions](docs/adr/) |
 
-Built with Claude Code as a pair programmer. I set the design, reviewed every change and ran every test. [CLAUDE.md](CLAUDE.md) has the spec and the milestone log.
+Built with Claude Code as a pair programmer. I set the design and reviewed every change and its test results. [CLAUDE.md](CLAUDE.md) has the spec and the milestone log.
 
 License: [MIT](LICENSE)
