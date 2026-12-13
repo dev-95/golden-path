@@ -44,6 +44,8 @@ Merge that PR like any other. Use the promotion commit itself, not the merge com
 
 Do not roll back with `kubectl` or the Argo CD UI. Self-heal is on, so Argo CD would put the version from Git back.
 
+Reverting an app's first promotion to an environment sets its tag back to `not-built`, and Argo CD then removes the app from that environment. There is no earlier version to go back to.
+
 A rollback only changes one environment. If dev also has the bad version, fix it with a new commit under `apps/`.
 
 ## What is tested

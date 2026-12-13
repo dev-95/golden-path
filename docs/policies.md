@@ -1,6 +1,6 @@
 # Policies
 
-Seven Kyverno policies in `policies/` check every workload in dev, stage and prod. They run twice: on every pull request, and again when something is created or changed in the cluster. An app that uses the shared chart with its defaults passes all of them, apart from the prod replica count, which has to be set.
+Seven Kyverno policies in `policies/` check every workload in dev, stage and prod. They run twice: on every pull request, and again when something is created or changed in the cluster. An app that uses the shared chart with its defaults passes all of them, apart from the prod replica count, which `make onboard` sets.
 
 | Policy | What it requires | Why |
 |---|---|---|
@@ -10,7 +10,7 @@ Seven Kyverno policies in `policies/` check every workload in dev, stage and pro
 | `require-requests-limits` | CPU and memory requests and limits on every container | Pods get scheduled properly, and one app cannot starve the others |
 | `require-probes` | Liveness and readiness probes. Jobs are skipped | Without them, traffic reaches pods that are not ready and stuck pods are never restarted |
 | `require-team-label` | A `team` label on the workload and its pods | Everything running has an owner |
-| `require-prod-replicas` | At least 2 replicas, prod only | One crash or node drain should not take the app down |
+| `require-prod-replicas` | At least 2 replicas, and at least 2 as an autoscaler's minimum. Prod only | One crash or node drain should not take the app down |
 
 The image and security rules also cover init containers and `kubectl debug` containers.
 
@@ -44,7 +44,7 @@ The message names the policy and the fix. For an app on the shared chart:
 | `disallow-latest-tag` | Let the build or `make promote` set `image.tag` in `envs/<env>/<app>.yaml` |
 | `restrict-image-registries` | Set `image.repository` to `ghcr.io/dev-95/<app>` in `apps/<app>/values.yaml` |
 | `require-team-label` | Set `team` in `apps/<app>/values.yaml` |
-| `require-prod-replicas` | Set `replicas: 2` or more in `envs/prod/<app>.yaml` |
+| `require-prod-replicas` | Set `replicas: 2` or more in `envs/prod/<app>.yaml`, or `autoscaling.minReplicas: 2` or more if autoscaling is on |
 | `require-non-root`, `require-requests-limits`, `require-probes` | The chart sets these. If one fails, the workload is not using the chart, or the chart has a bug |
 
 Run `make test-policies` to check before pushing.
@@ -87,9 +87,12 @@ Each policy has test cases in `policies/tests/<policy>/`, with resources that mu
 kubectl --context k3d-golden-path get policyreports -A
 ```
 
+## Autoscaling and the replica policy
+
+Kubernetes fills in `replicas: 1` when a Deployment leaves it out, before Kyverno sees it. So the policy cannot tell "the autoscaler decides" from "one replica". The chart therefore starts an autoscaled Deployment at `minReplicas`, the policy also checks the autoscaler's minimum, and Argo CD ignores replica changes made by the autoscaler. It still reverts a manual `kubectl scale`. This was tested on a throwaway cluster, where an app scaled to 5 stayed at 5 through a new release.
+
 ## Limits
 
 - **System namespaces are not checked.** `kube-system`, `kube-public`, `kube-node-lease`, `argocd` and `kyverno` are excluded in each policy, and all but `kyverno` also in `platform/kyverno/values.yaml` (the chart adds that one itself). A new platform namespace has to be added to both.
 - **If Kyverno crashes, changes in dev, stage and prod are rejected** until it is back. Running pods and the system namespaces are not affected. If it is shut down cleanly, it removes its webhook first and changes are let in unchecked. Both were seen on a test cluster. Production would run three replicas.
-- **Autoscaling does not work in prod yet.** With `autoscaling.enabled`, the chart leaves out `replicas`, and the replica policy counts that as 1. No app uses it today.
 - **Nothing forces CI to pass before a merge** until `main` has a branch protection rule. Admission still blocks the deploy.

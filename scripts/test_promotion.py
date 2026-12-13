@@ -134,6 +134,14 @@ def test_promote_refuses(repo, args, message):
     assert "promote/" not in repo.git("ls-remote", "--heads", "origin")
 
 
+def test_promote_refuses_an_app_that_was_never_built(repo):
+    repo.run("image-tag.sh", "set", "envs/dev/demo.yaml", "not-built")
+    repo.commit("onboard")
+    result = repo.run("promote.sh", "demo", "dev", "stage")
+    assert result.returncode != 0
+    assert "no image in dev yet" in result.stderr
+
+
 def test_promote_refuses_when_the_branch_already_exists(repo):
     repo.deploy_to_dev()
     assert repo.run("promote.sh", "demo", "dev", "stage").returncode == 0

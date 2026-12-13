@@ -1,6 +1,6 @@
 # Generates one Application per app per environment, named <app>-<env>.
 # An app is deployed to an environment when both of these exist:
-#   apps/<app>/  and  envs/<env>/<app>.yaml
+#   apps/<app>/  and  envs/<env>/<app>.yaml, with an image tag other than "not-built"
 # Every environment syncs from main only. Stage and prod change when a promotion PR
 # is merged (docs/promotion.md).
 apiVersion: argoproj.io/v1alpha1
@@ -26,6 +26,13 @@ spec:
               pathParamPrefix: envFile
               files:
                 - path: "envs/*/{{ .path.basename }}.yaml"
+      # make onboard writes the tag "not-built". Skip those, or a new app would run as broken
+      # pods in stage and prod until its first promotion.
+      selector:
+        matchExpressions:
+          - key: image.tag
+            operator: NotIn
+            values: [not-built]
   template:
     metadata:
       name: "{{ .path.basename }}-{{ .envFile.path.basename }}"
@@ -49,7 +56,15 @@ spec:
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{ .envFile.path.basename }}"
+      # Replicas set by an autoscaler are not drift. Changes by anyone else, such as
+      # kubectl scale, still are. k3s runs the autoscaler under its own name.
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          managedFieldsManagers: [kube-controller-manager, k3s]
       syncPolicy:
         automated:
           prune: true
           selfHeal: true
+        syncOptions:
+          - RespectIgnoreDifferences=true

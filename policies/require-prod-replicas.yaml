@@ -1,4 +1,5 @@
-# With one replica, a node drain or a crash takes the app down. Prod only.
+# With one replica, a node drain or a crash takes the app down. Prod only. An autoscaler must keep
+# at least two as well, or it could scale a good Deployment down to one.
 apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
@@ -18,6 +19,12 @@ spec:
         apiVersions: [v1]
         operations: [CREATE, UPDATE]
         resources: [deployments, statefulsets]
+      - apiGroups: [autoscaling]
+        apiVersions: [v1, v2]
+        operations: [CREATE, UPDATE]
+        resources: [horizontalpodautoscalers]
   validations:
-    - expression: "object.spec.?replicas.orValue(1) >= 2"
+    - expression: "object.kind == 'HorizontalPodAutoscaler' || object.spec.?replicas.orValue(1) >= 2"
       message: "Prod workloads need at least 2 replicas. Set replicas: 2 or more in envs/prod/<app>.yaml."
+    - expression: "object.kind != 'HorizontalPodAutoscaler' || object.spec.?minReplicas.orValue(1) >= 2"
+      message: "Autoscaling in prod needs at least 2 replicas. Set autoscaling.minReplicas: 2 or more."

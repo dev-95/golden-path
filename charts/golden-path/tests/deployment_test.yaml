@@ -83,8 +83,9 @@ tests:
           path: spec.template.spec.containers[0].env
           content: {name: LOG_LEVEL, value: debug}
 
-  - it: leaves replicas to the HPA when autoscaling is on
+  - it: starts at the autoscaling minimum when autoscaling is on
     set:
-      autoscaling.enabled: true
+      replicas: 1
+      autoscaling: {enabled: true, minReplicas: 3}
     asserts:
-      - notExists: {path: spec.replicas}
+      - equal: {path: spec.replicas, value: 3}

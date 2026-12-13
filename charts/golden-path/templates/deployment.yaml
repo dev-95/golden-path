@@ -6,9 +6,8 @@ metadata:
   labels:
     {{- include "golden-path.labels" . | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicas }}
-  {{- end }}
+  # With autoscaling this is only the starting point. Argo CD ignores later changes made by the HPA.
+  replicas: {{ ternary .Values.autoscaling.minReplicas .Values.replicas .Values.autoscaling.enabled }}
   selector:
     matchLabels:
       {{- include "golden-path.selectorLabels" . | nindent 6 }}

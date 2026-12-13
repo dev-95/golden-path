@@ -48,7 +48,7 @@ test-apps: tools ## Run each app's pytest tests
 		(cd "$$(dirname "$$tests")" && "$(CURDIR)/.tools/venv/bin/pytest" -q "$$(basename "$$tests")"); \
 	done
 
-test-scripts: tools ## Test the promotion and policy check scripts
+test-scripts: tools ## Test the scripts
 	.tools/venv/bin/pytest -q scripts
 
 cluster-up: ## Create the local k3d cluster
@@ -63,5 +63,5 @@ bootstrap: ## Install Argo CD and apply the root app
 promote: ## Open a promotion PR (APP=name FROM=dev TO=stage)
 	@./scripts/promote.sh "$(APP)" "$(FROM)" "$(TO)"
 
-onboard: ## Scaffold a new app (M5)
-	@echo "$@: not implemented yet"
+onboard: ## Scaffold a new app (APP=name TEAM=team)
+	@./scripts/onboard.sh "$(APP)" "$(TEAM)"

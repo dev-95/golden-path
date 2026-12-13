@@ -27,6 +27,7 @@ cd "$tmp/repo"
 target=envs/$to/$app.yaml
 new=$("$scripts/image-tag.sh" get "envs/$from/$app.yaml")
 old=$("$scripts/image-tag.sh" get "$target")
+[[ $new != not-built ]] || die "$app has no image in $from yet. Wait for the build-image workflow."
 [[ $new != "$old" ]] || die "$app in $to already runs $new. Nothing to promote."
 
 branch=promote/$app-$to-${new:0:12}

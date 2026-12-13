@@ -177,6 +177,9 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Decision: use `ValidatingPolicy`. Kyverno 1.20 no longer runs `ClusterPolicy`, and its CLI rejects it.
   - Decision: policies select namespaces with `namespaceSelector`, not CEL. Tested in the CLI, at admission and in background scans, with a control policy that had no exclusion.
   - Known issue: `kyverno apply policies/` applies nothing and exits 0 because of the test files in that directory. Use `scripts/check-policies.sh`.
-  - Known issue: autoscaling in prod is blocked by the replica policy (see Limits in `docs/policies.md`).
   - Screenshots: `docs/images/m4-argocd-kyverno.png`, `docs/images/m4-ci-blocked.png` (local `make test`), `docs/images/m4-admission-denied.png`.
   - Next: M5 (`make onboard`, second sample app).
+- 2026-12-13: **M5 in progress.** `make onboard` works, and autoscaling in prod now agrees with the replica policy. Both were rehearsed on a throwaway cluster with Argo CD and the policies in Deny.
+  - Decision: the scaffold writes the tag `not-built`, and the ApplicationSet skips it, so a new app does not appear as broken pods in stage and prod.
+  - Decision: an autoscaled Deployment starts at `minReplicas`, and Argo CD ignores replica changes made by the autoscaler (`kube-controller-manager`, or `k3s` on this cluster).
+  - Next: onboard `worker` with one PR, time it, and record the time in `docs/onboarding.md`.

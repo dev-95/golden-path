@@ -33,3 +33,22 @@ results:
       - dev/one-replica-in-dev
       - kube-system/system-deployment
     result: skip
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: HorizontalPodAutoscaler
+    resources:
+      - prod/good-autoscaler
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: HorizontalPodAutoscaler
+    resources:
+      - prod/bad-autoscaler-one
+      - prod/bad-autoscaler-not-set
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: HorizontalPodAutoscaler
+    resources:
+      - dev/autoscaler-in-dev
+    result: skip

@@ -46,6 +46,16 @@ tests:
     asserts:
       - failedTemplate: {errorPattern: "replica"}
 
+  - it: rejects autoscaling down to one replica
+    set: {autoscaling: {enabled: true, minReplicas: 1}}
+    asserts:
+      - failedTemplate: {errorPattern: "autoscaling/minReplicas"}
+
+  - it: accepts autoscaling from two replicas
+    set: {autoscaling: {enabled: true, minReplicas: 2}}
+    asserts:
+      - notFailedTemplate: {}
+
   - it: rejects an ingress without a host
     set: {ingress.enabled: true}
     asserts:
