@@ -24,7 +24,7 @@ A portfolio project that mirrors real platform / DevEx / GitOps work. A hiring m
 ## 2. Hard rules
 
 - **Cost near $0.** Everything runs on a local **k3d** cluster. Optional cloud proof (Milestone 6) runs for a few hours at most and is torn down the same day.
-- **Stop at a local commit. Never `git push`.** The human pushes.
+- **Never push `main`.** Work on a branch, push the branch, and open a PR. The human merges. `main` is protected by a ruleset (docs/github-settings.md).
 - **Never apply anything to a cloud account** without showing the plan and getting an explicit "approved".
 - **No secrets in the repo.** No real credentials, account IDs, emails, phone numbers or personal details anywhere in the repo or its history. Run gitleaks in CI.
 - **Pin versions.** Pin every tool, chart and image to a specific version (no `latest`, no floating tags). Before pinning, check the current stable release from the official source; don't guess version numbers from memory.
@@ -145,7 +145,7 @@ Each policy has a `kyverno test` case with at least one passing and one failing 
 - CI green on the branch
 - Docs for the milestone written
 - Status section updated
-- Local commit with a clear message. **Do not push.**
+- Commit on a branch, open a PR with a clear description. **Never push main.**
 
 ## 10. Status
 
