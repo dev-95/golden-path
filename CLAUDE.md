@@ -189,4 +189,7 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Proof: PR 6 went through the whole path. Checks passed, the human merged it, `deploy-dev` committed the tag to `main` with the deploy key, and `hello-api-dev` runs `3c0d16e`. Stage and prod did not change. A direct push to `main` was rejected (`docs/images/m5-push-rejected.png`).
   - Failure: `hello-api` returned `Bad Gateway` during that release, because the old pod stopped while the ingress still sent it requests. The chart now waits 5 seconds before stopping a pod. On a throwaway cluster, 10 rollouts per case went from 1,217 failed requests out of 18,933 to 0 out of 18,703 (`docs/promotion.md`).
   - Known issue: a change to the shared chart reaches dev, stage and prod at the same time (see Limits in `docs/promotion.md`).
-  - Next: M6 (optional) or M7.
+- 2026-12-13: **M7: README written**, with a policy table, badges and an MIT license. A merge with a failing check was tried in PR 9 and blocked (`docs/images/m5-merge-blocked.png`).
+  - Proof: the quickstart was run from a fresh clone on a throwaway cluster. All 8 Argo CD apps were Synced/Healthy after 4:23, and a bad pod was rejected.
+  - M6 (monitoring and cloud proof) was skipped. It is optional.
+  - Next: merge the README, then the human tags `v0.1.0`.
