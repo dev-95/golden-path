@@ -9,6 +9,11 @@ metadata:
 spec:
   validationActions: [Audit]
   matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, kube-public, kube-node-lease, argocd, kyverno]
     resourceRules:
       - apiGroups: [""]
         apiVersions: [v1]
@@ -19,10 +24,6 @@ spec:
         operations: [CREATE, UPDATE]
         resources: [deployments, statefulsets, daemonsets]
   matchConditions:
-    - name: not-a-system-namespace
-      expression: >-
-        !(object.metadata.?namespace.orValue('') in
-        ['kube-system', 'kube-public', 'kube-node-lease', 'argocd', 'kyverno'])
     - name: not-a-job-pod
       expression: "!object.metadata.?ownerReferences.orValue([]).exists(o, o.kind == 'Job')"
   variables:

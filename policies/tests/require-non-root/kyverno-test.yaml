@@ -42,4 +42,5 @@ results:
     kind: Pod
     resources:
       - kyverno/system-pod
+      - kube-system/system-deployment-pod
     result: skip

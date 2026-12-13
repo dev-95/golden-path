@@ -105,9 +105,11 @@ Defaults the chart must provide:
 - `values.schema.json` so bad values fail at `helm lint` / template time with a clear message
 - chart tests: `helm lint`, `helm template` snapshots or unit tests (helm-unittest), kubeconform
 
-## 7. Kyverno policies (start in Audit, then Enforce)
+## 7. Kyverno policies (start in Audit, then Deny)
 
-Written as `ValidatingPolicy` (CEL), because Kyverno 1.20 removed `ClusterPolicy`. Enforce is called `Deny` there: `validationActions: [Audit]`, then `[Deny]`.
+Each policy is a `ValidatingPolicy` (`policies.kyverno.io/v1`, CEL). Kyverno 1.20 removed `ClusterPolicy` and `validationFailureAction`. Start with `validationActions: [Audit]`, which only reports, then switch to `[Deny]`, which blocks.
+
+Every policy picks its namespaces with a `namespaceSelector` on `kubernetes.io/metadata.name`. System namespaces (`kube-system`, `kube-public`, `kube-node-lease`, `argocd`, `kyverno`) are excluded, so the platform can never block itself. Add any new platform namespace to the list.
 
 1. Disallow `:latest` or untagged images
 2. Require CPU/memory requests and limits
@@ -129,7 +131,7 @@ Each policy has a `kyverno test` case with at least one passing and one failing 
 
 **M3: GitOps promotion.** GitHub Actions builds and pushes the image to GHCR tagged with the git SHA, then updates `envs/dev/hello-api.yaml`. `make promote APP= FROM= TO=` (scripts/promote.sh) creates a branch and PR that copies the tag forward. Stage and prod Argo apps exist and sync from merged changes only. Rollback = `git revert` of the promotion commit (document and test it). docs/promotion.md.
 
-**M4: Kyverno guardrails.** Install Kyverno via Argo CD. Add the policies in section 7 in Audit mode, show policy reports, then switch to Enforce. CI runs the kyverno checks. Proof: a deliberately bad deploy (e.g. `:latest` image) is blocked in CI and, if forced, rejected at admission. Capture screenshots. docs/policies.md.
+**M4: Kyverno guardrails.** Install Kyverno via Argo CD. Add the policies in section 7 in Audit mode, show policy reports, then switch to Deny. CI runs the kyverno checks. Proof: a deliberately bad deploy (e.g. `:latest` image) is blocked in CI and, if forced, rejected at admission. Capture screenshots. docs/policies.md.
 
 **M5: Self-service onboarding.** `make onboard APP=name TEAM=team` (scripts/onboard.sh) scaffolds `apps/<name>/values.yaml` and `envs/*/<name>.yaml`. Onboard a second sample app (`worker`) using only that command plus one PR, and time it. docs/onboarding.md.
 
@@ -170,6 +172,7 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Known issue: reviews are not enforced until `main` has a branch protection rule (see Limits in `docs/promotion.md`).
   - Screenshots: `docs/images/m3-argocd-envs.png`, `docs/images/m3-promotion-pr.png`.
   - Next: M4 (Kyverno policies, Audit first, then Enforce).
-- 2026-12-13: **M4 in progress.** Kyverno Application, seven policies in Audit, 62 policy tests and the CI check are written and pass locally. Rehearsed on a throwaway cluster, including Deny mode.
+- 2026-12-13: **M4 in progress.** Kyverno Application, seven policies in Audit, 69 policy tests and the CI check are written and pass locally. Rehearsed on a throwaway cluster, including Deny mode.
   - Decision: use `ValidatingPolicy`. Kyverno 1.20 no longer runs `ClusterPolicy`, and its CLI rejects it.
+  - Decision: policies select namespaces with `namespaceSelector`, not CEL. Tested in the CLI, at admission and in background scans, with a control policy that had no exclusion.
   - Next: push, check the PolicyReports on the real cluster, switch to Deny, capture the proof, write docs/policies.md and ADR 0003.

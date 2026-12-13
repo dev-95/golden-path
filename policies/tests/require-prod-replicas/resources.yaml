@@ -76,3 +76,19 @@ spec:
       containers:
         - name: app
           image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: system-deployment
+  namespace: kube-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0

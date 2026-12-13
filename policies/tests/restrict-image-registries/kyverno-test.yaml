@@ -40,4 +40,5 @@ results:
     kind: Pod
     resources:
       - argocd/system-pod
+      - kube-system/system-deployment-pod
     result: skip

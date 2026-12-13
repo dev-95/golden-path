@@ -31,4 +31,5 @@ results:
     kind: Deployment
     resources:
       - dev/one-replica-in-dev
+      - kube-system/system-deployment
     result: skip

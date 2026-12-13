@@ -128,3 +128,19 @@ spec:
   containers:
     - name: app
       image: ghcr.io/dev-95/demo:latest
+---
+# What a Deployment in kube-system creates: a pod owned by a ReplicaSet. It breaks the rule.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: system-deployment-pod
+  namespace: kube-system
+  ownerReferences:
+    - apiVersion: apps/v1
+      kind: ReplicaSet
+      name: demo
+      uid: 00000000-0000-0000-0000-000000000000
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:latest
