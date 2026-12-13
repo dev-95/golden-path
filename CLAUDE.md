@@ -193,4 +193,5 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Proof: the quickstart was run from a fresh clone on a throwaway cluster. All 8 Argo CD apps were Synced/Healthy after 4:23, and a bad pod was rejected.
   - M6 (monitoring and cloud proof) was skipped. It is optional.
   - The README was merged in PR 10. A follow-up PR redraws the diagram and corrects some wording.
-  - Next: the human checks that the diagram renders on GitHub, then tags `v0.1.0`.
+  - The diagram was checked on GitHub at normal width, in two columns with readable text.
+  - Next: the human tags `v0.1.0`.
