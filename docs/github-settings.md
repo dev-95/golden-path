@@ -52,6 +52,8 @@ The bypass covers every deploy key in the repo. GitHub does not let you pick one
 ## Check that it works
 
 - A pull request cannot be merged until `test` and `gitleaks` are green.
+
+  ![The merge button is disabled because the required test check failed](images/m5-merge-blocked.png)
 - A direct push to `main` is rejected. Use a real push to test this: `git push --dry-run` reports success, because GitHub only applies the rules to a real one. This pushes an empty commit, so nothing changes if the rules are off:
 
   ```
@@ -62,4 +64,4 @@ The bypass covers every deploy key in the repo. GitHub does not let you pick one
   ![A direct push to main rejected by the ruleset](images/m5-push-rejected.png)
 - A change under `apps/` still ends with a `deploy(dev)` commit on `main`. The `deploy-dev` log says `Bypassed rule violations for refs/heads/main`.
 
-The last two were confirmed on 2026-12-13, the deploy with [PR 6](https://github.com/dev-95/golden-path/pull/6). The first has not been tried with a failing check.
+All three were confirmed on 2026-12-13: the blocked merge with [PR 9](https://github.com/dev-95/golden-path/pull/9), which had a deliberate error and was closed without merging, and the deploy with [PR 6](https://github.com/dev-95/golden-path/pull/6).
