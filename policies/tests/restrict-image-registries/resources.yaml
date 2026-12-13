@@ -1,0 +1,105 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-registry
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-docker-hub
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: nginx:1.29.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-other-owner
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/someone-else/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-owner-prefix
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95-fake/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-container
+  namespace: dev
+spec:
+  initContainers:
+    - name: init
+      image: nginx:1.29.0
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-debug-container
+  namespace: dev
+spec:
+  ephemeralContainers:
+    - name: init
+      image: busybox:1.37.0
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.29.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: system-pod
+  namespace: argocd
+spec:
+  containers:
+    - name: app
+      image: nginx:1.29.0

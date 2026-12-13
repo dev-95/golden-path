@@ -1,0 +1,40 @@
+# The team label says who owns a workload. It is needed on the workload and on its pods, so that
+# both can be traced to an owner.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-team-label
+  annotations:
+    policies.kyverno.io/title: Require a team label
+spec:
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments, statefulsets, daemonsets]
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [jobs, cronjobs]
+  matchConditions:
+    - name: not-a-system-namespace
+      expression: >-
+        !(object.metadata.?namespace.orValue('') in
+        ['kube-system', 'kube-public', 'kube-node-lease', 'argocd', 'kyverno'])
+  variables:
+    - name: podMeta
+      expression: >-
+        object.kind == 'Pod' ? object.metadata :
+        object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.?metadata.orValue({}) :
+        object.spec.template.?metadata.orValue({})
+  validations:
+    - expression: >-
+        object.metadata.?labels.?team.orValue('') != '' &&
+        variables.podMeta.?labels.?team.orValue('') != ''
+      message: "Workloads and their pods must have a team label. Set team in apps/<app>/values.yaml."

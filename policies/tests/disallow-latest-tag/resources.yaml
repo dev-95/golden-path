@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-tag
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-digest
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-latest
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-untagged
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-untagged-registry-port
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: localhost:5000/demo
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-container
+  namespace: dev
+spec:
+  initContainers:
+    - name: init
+      image: ghcr.io/dev-95/demo:latest
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-debug-container
+  namespace: dev
+spec:
+  ephemeralContainers:
+    - name: init
+      image: ghcr.io/dev-95/demo:latest
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:latest
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bad-cronjob
+  namespace: dev
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: app
+              image: ghcr.io/dev-95/demo:latest
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: system-pod
+  namespace: kube-system
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:latest

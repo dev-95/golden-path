@@ -1,0 +1,50 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: disallow-latest-tag
+policies:
+  - ../../disallow-latest-tag.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - dev/good-tag
+      - dev/good-digest
+    result: pass
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Deployment
+    resources:
+      - dev/good-deployment
+    result: pass
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - dev/bad-latest
+      - dev/bad-untagged
+      - dev/bad-untagged-registry-port
+      - dev/bad-init-container
+      - dev/bad-debug-container
+    result: fail
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Deployment
+    resources:
+      - dev/bad-deployment
+    result: fail
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: CronJob
+    resources:
+      - dev/bad-cronjob
+    result: fail
+  - isValidatingPolicy: true
+    policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - kube-system/system-pod
+    result: skip

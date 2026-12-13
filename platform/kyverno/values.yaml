@@ -1,0 +1,26 @@
+# Values for the kyverno Helm chart. Image versions come from the pinned chart.
+
+config:
+  # Kyverno's advice for Argo CD: without this, a Helm hook keeps the ConfigMap on delete.
+  preserve: false
+  webhooks:
+    # The API server never calls Kyverno for these namespaces, so Argo CD and the cluster's
+    # own components can recover even when Kyverno is down. The chart adds kyverno itself.
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - argocd
+
+reportsController:
+  rbac:
+    clusterRole:
+      # Three policies also match kubectl debug containers. Without this read access Kyverno
+      # still enforces them, but reports those policies as not ready.
+      extraResources:
+        - apiGroups: [""]
+          resources: [pods/ephemeralcontainers]

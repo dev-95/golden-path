@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render every app for every environment into .build/<env>/<app>.yaml, using the
-# same files and precedence as platform/appsets/apps.yaml.
+# same files and precedence as platform/appsets/apps.yaml. Arguments go to helm template.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -16,7 +16,7 @@ for env_file in envs/*/*.yaml; do
   fi
   mkdir -p ".build/$env"
   helm template "$app" charts/golden-path --namespace "$env" \
-    --values "apps/$app/values.yaml" --values "$env_file" --set "env=$env" \
+    --values "apps/$app/values.yaml" --values "$env_file" --set "env=$env" "$@" \
     >".build/$env/$app.yaml"
   echo "rendered .build/$env/$app.yaml"
 done

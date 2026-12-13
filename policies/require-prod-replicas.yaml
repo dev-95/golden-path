@@ -1,0 +1,21 @@
+# With one replica, a node drain or a crash takes the app down. Prod only.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-prod-replicas
+  annotations:
+    policies.kyverno.io/title: Require two replicas in prod
+spec:
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments, statefulsets]
+  matchConditions:
+    - name: prod-only
+      expression: "object.metadata.?namespace.orValue('') == 'prod'"
+  validations:
+    - expression: "object.spec.?replicas.orValue(1) >= 2"
+      message: "Prod workloads need at least 2 replicas. Set replicas: 2 or more in envs/prod/<app>.yaml."

@@ -46,7 +46,7 @@ GitHub repo (single source of truth)
  ├─ charts/golden-path/  the one shared Helm chart every app uses
  ├─ apps/<app>/        each team's folder: values.yaml (+ optional per-env overrides)
  ├─ envs/{dev,stage,prod}/<app>.yaml   image tag + env overrides per environment
- └─ policies/          Kyverno ClusterPolicies + test cases
+ └─ policies/          Kyverno ValidatingPolicies + test cases
 
 k3d cluster "golden-path"
  ├─ argocd        Argo CD, watching the repo
@@ -87,7 +87,7 @@ golden-path/
 │  ├─ hello-api/            sample app 1 (tiny Python HTTP service + Dockerfile)
 │  └─ worker/               sample app 2 (added in Milestone 5)
 ├─ envs/{dev,stage,prod}/
-├─ policies/                ClusterPolicies + kyverno test dirs (good/bad examples)
+├─ policies/                ValidatingPolicies, with test cases in policies/tests/
 ├─ scripts/                 promote.sh, onboard.sh
 └─ .github/workflows/       ci.yml, build-image.yml, promote.yml (if used)
 ```
@@ -106,6 +106,8 @@ Defaults the chart must provide:
 - chart tests: `helm lint`, `helm template` snapshots or unit tests (helm-unittest), kubeconform
 
 ## 7. Kyverno policies (start in Audit, then Enforce)
+
+Written as `ValidatingPolicy` (CEL), because Kyverno 1.20 removed `ClusterPolicy`. Enforce is called `Deny` there: `validationActions: [Audit]`, then `[Deny]`.
 
 1. Disallow `:latest` or untagged images
 2. Require CPU/memory requests and limits
@@ -168,3 +170,6 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
   - Known issue: reviews are not enforced until `main` has a branch protection rule (see Limits in `docs/promotion.md`).
   - Screenshots: `docs/images/m3-argocd-envs.png`, `docs/images/m3-promotion-pr.png`.
   - Next: M4 (Kyverno policies, Audit first, then Enforce).
+- 2026-12-13: **M4 in progress.** Kyverno Application, seven policies in Audit, 62 policy tests and the CI check are written and pass locally. Rehearsed on a throwaway cluster, including Deny mode.
+  - Decision: use `ValidatingPolicy`. Kyverno 1.20 no longer runs `ClusterPolicy`, and its CLI rejects it.
+  - Next: push, check the PolicyReports on the real cluster, switch to Deny, capture the proof, write docs/policies.md and ADR 0003.

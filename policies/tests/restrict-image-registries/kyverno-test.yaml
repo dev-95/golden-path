@@ -1,0 +1,43 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: restrict-image-registries
+policies:
+  - ../../restrict-image-registries.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: restrict-image-registries
+    kind: Pod
+    resources:
+      - dev/good-registry
+    result: pass
+  - isValidatingPolicy: true
+    policy: restrict-image-registries
+    kind: Deployment
+    resources:
+      - dev/good-deployment
+    result: pass
+  - isValidatingPolicy: true
+    policy: restrict-image-registries
+    kind: Pod
+    resources:
+      - dev/bad-docker-hub
+      - dev/bad-other-owner
+      - dev/bad-owner-prefix
+      - dev/bad-init-container
+      - dev/bad-debug-container
+    result: fail
+  - isValidatingPolicy: true
+    policy: restrict-image-registries
+    kind: Deployment
+    resources:
+      - dev/bad-deployment
+    result: fail
+  - isValidatingPolicy: true
+    policy: restrict-image-registries
+    kind: Pod
+    resources:
+      - argocd/system-pod
+    result: skip

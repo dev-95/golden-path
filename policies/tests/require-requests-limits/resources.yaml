@@ -1,0 +1,142 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-resources
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 250m
+          memory: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-no-resources
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-no-memory-limit
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 250m
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-requests-only
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-second-container
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 250m
+          memory: 128Mi
+    - name: sidecar
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-container
+  namespace: dev
+spec:
+  initContainers:
+    - name: init
+      image: ghcr.io/dev-95/demo:1.0.0
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 250m
+          memory: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: system-pod
+  namespace: kube-system
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0

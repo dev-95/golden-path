@@ -1,0 +1,151 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod-level
+  namespace: dev
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      securityContext:
+        allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-container-level
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-no-security-context
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-may-be-root
+  namespace: dev
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      securityContext:
+        allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-container-overrides-pod
+  namespace: dev
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      securityContext:
+        runAsNonRoot: false
+        allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged
+  namespace: dev
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      securityContext:
+        allowPrivilegeEscalation: false
+        privileged: true
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-escalation-not-disabled
+  namespace: dev
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-init-container
+  namespace: dev
+spec:
+  initContainers:
+    - name: init
+      image: ghcr.io/dev-95/demo:1.0.0
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0
+      securityContext:
+        allowPrivilegeEscalation: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-deployment
+  namespace: dev
+spec:
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dev-95/demo:1.0.0
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: system-pod
+  namespace: kyverno
+spec:
+  containers:
+    - name: app
+      image: ghcr.io/dev-95/demo:1.0.0

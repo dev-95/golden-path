@@ -1,0 +1,53 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-team-label
+policies:
+  - ../../require-team-label.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Pod
+    resources:
+      - dev/good-label
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Deployment
+    resources:
+      - dev/good-deployment
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: CronJob
+    resources:
+      - dev/good-cronjob
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Pod
+    resources:
+      - dev/bad-no-label
+      - dev/bad-empty-label
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Deployment
+    resources:
+      - dev/bad-no-pod-label
+      - dev/bad-no-workload-label
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Job
+    resources:
+      - dev/bad-no-template-metadata
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-team-label
+    kind: Pod
+    resources:
+      - kube-public/system-pod
+    result: skip

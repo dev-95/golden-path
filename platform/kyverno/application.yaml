@@ -1,0 +1,35 @@
+# Kyverno, the admission controller that enforces policies/. The sync settings follow
+# https://kyverno.io/docs/installation/platform-notes/ (Notes for Argo CD users).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kyverno
+  namespace: argocd
+  annotations:
+    # Compare with a server-side dry run, so fields defaulted by the API server are not drift.
+    argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+spec:
+  project: default
+  sources:
+    - repoURL: https://kyverno.github.io/kyverno/
+      chart: kyverno
+      # Ships Kyverno 1.20.0. Keep it in step with KYVERNO_VERSION in versions.env.
+      targetRevision: 3.10.0
+      helm:
+        releaseName: kyverno
+        valueFiles:
+          - $values/platform/kyverno/values.yaml
+    - repoURL: https://github.com/dev-95/golden-path
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # The Kyverno CRDs are too large for client-side apply.
+      - ServerSideApply=true

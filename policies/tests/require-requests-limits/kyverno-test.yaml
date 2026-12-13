@@ -1,0 +1,43 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-requests-limits
+policies:
+  - ../../require-requests-limits.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: require-requests-limits
+    kind: Pod
+    resources:
+      - dev/good-resources
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-requests-limits
+    kind: Deployment
+    resources:
+      - dev/good-deployment
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-requests-limits
+    kind: Pod
+    resources:
+      - dev/bad-no-resources
+      - dev/bad-no-memory-limit
+      - dev/bad-requests-only
+      - dev/bad-second-container
+      - dev/bad-init-container
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-requests-limits
+    kind: Deployment
+    resources:
+      - dev/bad-deployment
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-requests-limits
+    kind: Pod
+    resources:
+      - kube-system/system-pod
+    result: skip

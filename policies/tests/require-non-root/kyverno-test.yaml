@@ -1,0 +1,45 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-non-root
+policies:
+  - ../../require-non-root.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: require-non-root
+    kind: Pod
+    resources:
+      - dev/good-pod-level
+      - dev/good-container-level
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-non-root
+    kind: Deployment
+    resources:
+      - dev/good-deployment
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-non-root
+    kind: Pod
+    resources:
+      - dev/bad-no-security-context
+      - dev/bad-may-be-root
+      - dev/bad-container-overrides-pod
+      - dev/bad-privileged
+      - dev/bad-escalation-not-disabled
+      - dev/bad-init-container
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-non-root
+    kind: Deployment
+    resources:
+      - dev/bad-deployment
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-non-root
+    kind: Pod
+    resources:
+      - kyverno/system-pod
+    result: skip

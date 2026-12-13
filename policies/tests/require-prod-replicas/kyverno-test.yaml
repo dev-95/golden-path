@@ -1,0 +1,34 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: require-prod-replicas
+policies:
+  - ../../require-prod-replicas.yaml
+resources:
+  - resources.yaml
+results:
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: Deployment
+    resources:
+      - prod/good-two-replicas
+    result: pass
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: Deployment
+    resources:
+      - prod/bad-one-replica
+      - prod/bad-replicas-not-set
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: StatefulSet
+    resources:
+      - prod/bad-statefulset
+    result: fail
+  - isValidatingPolicy: true
+    policy: require-prod-replicas
+    kind: Deployment
+    resources:
+      - dev/one-replica-in-dev
+    result: skip

@@ -1,0 +1,41 @@
+# Requests let the scheduler place pods, and limits stop one app from starving the others.
+# Ephemeral debug containers are skipped because Kubernetes does not let them set resources.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-requests-limits
+  annotations:
+    policies.kyverno.io/title: Require CPU and memory requests and limits
+spec:
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments, statefulsets, daemonsets]
+      - apiGroups: [batch]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [jobs, cronjobs]
+  matchConditions:
+    - name: not-a-system-namespace
+      expression: >-
+        !(object.metadata.?namespace.orValue('') in
+        ['kube-system', 'kube-public', 'kube-node-lease', 'argocd', 'kyverno'])
+  variables:
+    - name: podSpec
+      expression: >-
+        object.kind == 'Pod' ? object.spec :
+        object.kind == 'CronJob' ? object.spec.jobTemplate.spec.template.spec :
+        object.spec.template.spec
+  validations:
+    - expression: >-
+        (variables.podSpec.containers + variables.podSpec.?initContainers.orValue([])).all(c,
+        c.?resources.?requests.?cpu.hasValue() && c.?resources.?requests.?memory.hasValue() &&
+        c.?resources.?limits.?cpu.hasValue() && c.?resources.?limits.?memory.hasValue())
+      message: "Every container must set CPU and memory under both resources.requests and resources.limits."
