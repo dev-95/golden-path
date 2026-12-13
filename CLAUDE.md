@@ -30,7 +30,7 @@ A portfolio project that mirrors real platform / DevEx / GitOps work. A hiring m
 - **Pin versions.** Pin every tool, chart and image to a specific version (no `latest`, no floating tags). Before pinning, check the current stable release from the official source; don't guess version numbers from memory.
 - **Honest docs.** The README describes only what's built and tested. No invented users, numbers or claims.
 - **Plain, human writing** in docs and commit messages. No em dashes. No marketing tone.
-- **Small steps.** One milestone at a time. At the end of each milestone: tests/checks pass, Status updated, local commit, then stop and summarize.
+- **Small steps.** One milestone at a time. At the end of each milestone: tests/checks pass, Status updated, commit on a branch, open a PR, then stop and summarize.
 
 ## 3. Environment
 
@@ -192,4 +192,5 @@ _Update at the end of every session: date, milestone, what's done, what's next, 
 - 2026-12-13: **M7: README written**, with a policy table, badges and an MIT license. A merge with a failing check was tried in PR 9 and blocked (`docs/images/m5-merge-blocked.png`).
   - Proof: the quickstart was run from a fresh clone on a throwaway cluster. All 8 Argo CD apps were Synced/Healthy after 4:23, and a bad pod was rejected.
   - M6 (monitoring and cloud proof) was skipped. It is optional.
-  - Next: merge the README, then the human tags `v0.1.0`.
+  - The README was merged in PR 10. A follow-up PR redraws the diagram and corrects some wording.
+  - Next: the human checks that the diagram renders on GitHub, then tags `v0.1.0`.
