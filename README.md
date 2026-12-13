@@ -50,13 +50,15 @@ flowchart TB
 
   subgraph k3d[k3d cluster]
     argo[Argo CD] --> kyverno[Kyverno]
-    kyverno --> dev[dev]
-    kyverno --> stage[stage]
-    kyverno --> prod[prod]
+    kyverno --> envs
+    subgraph envs[Environments]
+      direction LR
+      dev[dev] -.->|promote PR| stage[stage] -.->|promote PR| prod[prod]
+    end
   end
 
   main -->|sync| argo
-  ghcr -.->|images| k3d
+  ghcr -.->|images| envs
 ```
 
 - **Deploy:** merging app code builds an image tagged with the Git commit. The build commits that tag to `envs/dev`, and Argo CD deploys it.
