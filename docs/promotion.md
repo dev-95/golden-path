@@ -14,7 +14,7 @@ When a change under `apps/` reaches `main`, `.github/workflows/build-image.yml` 
 
 The bot commit does not start another build. It only changes `envs/`, which the workflow does not watch, and GitHub does not start workflows for pushes made with the built-in token.
 
-If a build fails or is skipped, the next run picks it up, because it compares the app with the commit dev is running. To retry by hand, run `gh workflow run build-image.yml`.
+A failed image push is retried, because GHCR sometimes rejects a good image with `unknown blob`. If a build fails or is skipped, the next run picks it up, because it compares the app with the commit dev is running. To retry by hand, run `gh workflow run build-image.yml`.
 
 ## Stage and prod: one reviewed PR each
 
