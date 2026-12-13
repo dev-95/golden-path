@@ -1,0 +1,3 @@
+# Throwaway file with a deliberate yamllint error (duplicate key). Never merge this.
+merge: blocked
+merge: allowed
