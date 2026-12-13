@@ -7,7 +7,7 @@ metadata:
   annotations:
     policies.kyverno.io/title: Require non-root, unprivileged containers
 spec:
-  validationActions: [Audit]
+  validationActions: [Deny]
   matchConstraints:
     namespaceSelector:
       matchExpressions:

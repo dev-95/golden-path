@@ -6,7 +6,7 @@ metadata:
   annotations:
     policies.kyverno.io/title: Require two replicas in prod
 spec:
-  validationActions: [Audit]
+  validationActions: [Deny]
   matchConstraints:
     namespaceSelector:
       matchExpressions:
